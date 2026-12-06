@@ -4,7 +4,7 @@ Tags: database, cleanup, optimize, autoload, revisions
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.2.0
+Stable tag: 2.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -151,6 +151,10 @@ Deleting the plugin removes its own settings, schedules, history and snapshots (
 10. Activity — searchable log of every change and who made it, with one-click restore
 
 == Changelog ==
+
+= 2.3.0 - 06/12/2026 =
+- New: the Database Cleaner screen can take its colours, corner radius, font and theme from shared `--nhr-*` CSS variables, and can move to another admin menu through the `nhr_admin_parent_menu` filter. Without them it looks and sits exactly as before.
+- Fixed: the plugin list link and the Network Admin sites list keep opening the screen when it sits under another menu, and the plugin list link highlights the menu item it is under.
 
 = 2.2.0 - 10/10/2026 =
 - New: AI agent and MCP support. On WordPress 6.9+ the plugin registers twelve abilities with the WordPress Abilities API: eight read-only (health, cleanup counts and preview, autoload report, tables, cron events, option search, activity) and four safe actions (run a cleanup with dry run by default, disable autoload, optimize a table, create a snapshot). Administrators only; option values are never returned.
@@ -354,6 +358,9 @@ Deleting the plugin removes its own settings, schedules, history and snapshots (
 
 
 == Upgrade Notice ==
+
+= 2.3.0 =
+The Database Cleaner screen can follow a shared admin look and menu. On its own nothing changes. No settings change.
 
 = 2.2.0 =
 AI agents and MCP clients can now use the plugin through the WordPress Abilities API (WordPress 6.9+, administrators only). Tested on PHP 7.4 through 8.5.

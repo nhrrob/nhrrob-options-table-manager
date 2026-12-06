@@ -112,6 +112,12 @@ Reverses the 2026-09-28 "AI layer: not planned" decision for the part that costs
 - **PHP:** supported and tested 7.4 → 8.5, plus 8.6 (non-blocking until its GA). `.github/workflows/php.yml` runs PHPCS with PHPCompatibilityWP, then per version a syntax check, PHPUnit and `.github/ci/smoke.php` inside a real WordPress.
 - **Zip cost:** one file, `includes/Core/Abilities.php`. Release zip 268 KB (2.1.0: 262 KB), so 6 KB over the previous release and under the 280 KB ceiling of §1.1.
 
+### 4.4 Release 2.3.0: shared look and menu (built 2026-12-06)
+
+- **Shared look:** the app root also carries `nhr-app`; brand, neutrals, radius and font read `--nhr-*` variables first, with the 2.2.0 values as fallback; `window.nhrUi.theme` can fix the theme and hide the toggle. Nothing sets these unless another NHR plugin does, so on its own the screen is pixel-identical to 2.2.0 (checked in light and dark).
+- **Menu:** the `nhr_admin_parent_menu` filter can move the screen from Tools; the plugin-row link comes from `menu_page_url()` so the right item is highlighted. Old `tools.php?page=` links still open it.
+- **Zip cost:** no new file; CSS and JS only.
+
 ## 5. Not planned (decided 2026-09-28 — would add weight without real demand)
 
 Revisit only on real user requests. Anything here is free if it ever ships.
