@@ -2,25 +2,21 @@
 
 This skill outlines the standard operating procedure for releasing a new version of the **NHR Database Cleaner & Optimizer** plugin.
 
+**A release happens on a tag push, never on a version bump.** Pushing the tag `vX.Y.Z` runs `.github/workflows/deploy-on-pushing-a-new-tag.yml`: the 10up deploy to WordPress.org (after `composer install --no-dev`), and the GitHub release for that tag, with this version's `readme.txt` changelog as its notes. Don't create the GitHub release by hand.
+
 ## Versioning Definitions
 - **Major Release**: Increment the second digit (0.1.0 bump). Example: `1.4.0` -> `1.5.0`.
 - **Minor Release**: Increment the third digit (0.0.1 bump). Example: `1.4.0` -> `1.4.1`.
 
-## Step 0: Sync Local Branches
-Ensure all local branches are up to date with the remote before starting.
+## Step 0: Start from `main`
+Everything to be released is merged into `main` through pull requests first.
 ```bash
 git checkout main && git pull origin main
-git checkout dev && git pull origin dev
-git checkout staging && git pull origin staging
-git checkout dev
+git checkout -b release/X.Y.Z
 ```
 
-## Prerequisites
-- Ensure you are on the `dev` branch.
-- Ensure all tests pass.
-
 ## Step 0.4: PHP Compatibility Gate
-The **PHP Compatibility** workflow (`.github/workflows/php.yml`) must be green on the release PR: PHPCS with PHPCompatibilityWP, and on every PHP version from 7.4 up a syntax check, the unit tests and the runtime smoke test. The newest, not yet released PHP version is allowed to fail, but read its log. To run the smoke test locally on one PHP version: `wp eval-file .github/ci/smoke.php` from the site root (read-only).
+The **PHP Compatibility** workflow (`.github/workflows/php.yml`) must be green on the release PR: PHPCS with PHPCompatibilityWP, and on every PHP version from 7.4 up a syntax check, the unit tests and the runtime smoke test. The newest, not yet released PHP version is allowed to fail, but read its log. To run the smoke test locally on one PHP version: `wp eval-file .github/ci/smoke.php` from the site root (read-only; set `SMOKE_PLUGIN_DIR` when the script is not inside the plugin being tested).
 
 ## Step 0.5: Security Gate (WP.org automated release review)
 WordPress.org scans every release after the SVN commit and **blocks high-risk releases** (make.wordpress.org/plugins/2026/09/09/automated-security-review-for-plugin-releases/). Do not tag until:
@@ -33,69 +29,34 @@ WordPress.org scans every release after the SVN commit and **blocks high-risk re
    Never against a site with real data. Writes are blocked, but responses are printed.
 3. Manually review anything a tool can't judge: new imports/uploads, `unserialize()`, writes on front-end requests, and the **Security invariants** section of `CLAUDE.md`.
 
-## Step 1: Sync Branches
-Merge the `staging` branch into `dev` to ensure all latest tested changes are included.
-```bash
-git checkout dev
-git merge staging
-```
-
-## Step 2: Version Bumping
-1. **Main Plugin File**: Update the `Version:` header in `nhrrob-options-table-manager.php`.
-2. **Readme File**: 
+## Step 1: Version Bumping
+On the `release/X.Y.Z` branch:
+1. **Main Plugin File**: Update the `Version:` header and `const VERSION` in `nhrrob-options-table-manager.php`.
+2. **package.json**: Update `"version"`.
+3. **Readme File**:
    - Update `Stable tag:` in `readme.txt`.
-   - Add a new entry under `== Changelog ==` following the existing format:
-     ```text
-     = X.Y.Z =
-     * Feature: Description of change.
-     * Fix: Description of fix.
-     ```
+   - Add a new entry at the top of `== Changelog ==` following the existing format (`= X.Y.Z - DD/MM/YYYY =`, then `- New: …` / `- Fixed: …` lines), and one under `== Upgrade Notice ==`.
+4. **PRD**: Record the release in `.ai/PRD.md` §4.
 
-## Step 3: Commit and PR
-1. Commit the version bump:
+## Step 2: Test the zip, then the PR
+1. Build the zip the way it ships, from a clean export so the committed `--no-dev` autoloader is used:
    ```bash
-   git add nhrrob-options-table-manager.php readme.txt
-   git commit -m "Chore: Bump version to X.Y.Z"
+   mkdir -p /tmp/otm/nhrrob-options-table-manager && git archive HEAD | tar -x -C /tmp/otm/nhrrob-options-table-manager
+   (cd /tmp/otm && wp dist-archive nhrrob-options-table-manager)
    ```
-2. Push and create a Pull Request to `main`:
-   ```bash
-   git push origin dev
-   # Create PR via GitHub CLI or Web UI
-   ```
+2. Install it over the released version on a local site with sample data: settings kept, screens load in light and dark, the smoke test and Plugin Check pass.
+3. Commit (`Release X.Y.Z`), push the branch and open a pull request into `main` following the repo's template.
 
-## Step 4: Approval & Finalize Release
+## Step 3: Approval, tag, trunk
 1. **Wait for Approval**: Do NOT proceed until the USER has manually reviewed the PR and explicitly said "yes" or "proceed".
-2. **Merge PR**: Once approved, merge the PR into `main`.
-3. Checkout `main` and pull changes:
+2. **Merge PR** into `main`, then:
    ```bash
-   git checkout main
-   git pull origin main
-   ```
-3. Create a git tag for the version:
-   ```bash
-   git tag -a vX.Y.Z -m "Release version X.Y.Z"
+   git checkout main && git pull origin main
+   git tag vX.Y.Z
    git push origin vX.Y.Z
    ```
-4. **Publish GitHub Release**:
+3. Watch the tag's workflow run: the WordPress.org deploy and the GitHub release must both succeed.
+4. **Bring `trunk` up to `main`** (its push only updates the WordPress.org readme and assets):
    ```bash
-   gh release create vX.Y.Z --title "X.Y.Z" --notes "Changelog description here"
-   ```
-
-## Step 5: Post-Release Sync
-Ensure all development branches are in sync with the new release.
-1. **Sync Dev**: Merge `main` back into `dev`.
-   ```bash
-   git checkout dev
-   git merge main
-   git push origin dev
-   ```
-2. **Sync Staging**: Merge `main` back into `staging`.
-   ```bash
-   git checkout staging
-   git merge main
-   git push origin staging
-   ```
-3. **Return to Dev**:
-   ```bash
-   git checkout dev
+   git push origin main:trunk
    ```
