@@ -10,6 +10,12 @@ import Icon from './Icon';
 const THEME_KEY = 'nhrotm-theme';
 const COLLAPSED_KEY = 'nhrotm-nav-collapsed';
 
+// A theme fixed for every NHR screen by another plugin: 'light', 'dark' or
+// 'system'. When set, it wins over the saved choice and the toggle is hidden.
+const FORCED = [ 'light', 'dark', 'system' ].includes( window.nhrUi?.theme )
+	? window.nhrUi.theme
+	: '';
+
 export default function AppShell( {
 	modules,
 	active,
@@ -51,8 +57,13 @@ export default function AppShell( {
 		}
 	};
 
-	const appClass = 'nhrotm-app' + ( collapsed ? ' is-collapsed' : '' );
-	const appProps = theme ? { 'data-theme': theme } : {};
+	let shown = theme;
+	if ( FORCED ) {
+		shown = FORCED === 'system' ? '' : FORCED;
+	}
+	const appClass =
+		'nhrotm-app nhr-app' + ( collapsed ? ' is-collapsed' : '' );
+	const appProps = shown ? { 'data-theme': shown } : {};
 
 	const navItem = ( id, label, extraClass = '' ) => (
 		<button
@@ -111,19 +122,21 @@ export default function AppShell( {
 				</span>
 				<span className="nhrotm-appbar__title">{ title }</span>
 				<span className="nhrotm-appbar__spacer"></span>
-				<button
-					type="button"
-					className="nhrotm-appbar__btn nhrotm-appbar__icobtn"
-					aria-label={ __(
-						'Toggle dark theme',
-						'nhrrob-options-table-manager'
-					) }
-					onClick={ toggleTheme }
-				>
-					<span aria-hidden="true">
-						{ theme === 'dark' ? '☀' : '☾' }
-					</span>
-				</button>
+				{ ! FORCED && (
+					<button
+						type="button"
+						className="nhrotm-appbar__btn nhrotm-appbar__icobtn"
+						aria-label={ __(
+							'Toggle dark theme',
+							'nhrrob-options-table-manager'
+						) }
+						onClick={ toggleTheme }
+					>
+						<span aria-hidden="true">
+							{ theme === 'dark' ? '☀' : '☾' }
+						</span>
+					</button>
+				) }
 			</header>
 
 			<div className="nhrotm-body">

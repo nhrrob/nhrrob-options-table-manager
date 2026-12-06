@@ -48,7 +48,10 @@ class Admin extends App {
 		$nhrotm_plugin = plugin_basename( NHROTM_FILE );
 
 		if ( $nhrotm_plugin === $file && current_user_can( 'manage_options' ) ) {
-			$links[] = sprintf( '<a href="%s">%s</a>', admin_url( "tools.php?page={$this->page_slug}" ), __( 'Database Cleaner', 'nhrrob-options-table-manager' ) );
+			// The screen's address under whichever menu it was registered in, so that menu item is highlighted.
+			$url     = menu_page_url( $this->page_slug, false );
+			$url     = '' !== $url ? $url : admin_url( "admin.php?page={$this->page_slug}" );
+			$links[] = sprintf( '<a href="%s">%s</a>', esc_url( $url ), esc_html__( 'Database Cleaner', 'nhrrob-options-table-manager' ) );
 		}
 
 		return $links;

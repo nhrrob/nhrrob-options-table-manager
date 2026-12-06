@@ -118,7 +118,7 @@ class NetworkService {
 				'id'       => $site_id,
 				'name'     => get_bloginfo( 'name' ),
 				'url'      => home_url( '/' ),
-				'open'     => admin_url( 'tools.php?page=nhrotm-options-table-manager' ),
+				'open'     => admin_url( 'admin.php?page=nhrotm-options-table-manager' ),
 				'options'  => (int) $row['c'],
 				'autoload' => (int) $row['a'],
 				'db_bytes' => $db_bytes,
