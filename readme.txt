@@ -134,6 +134,9 @@ PHP 7.4 and every later version. Each change is tested on PHP 7.4 through 8.5, a
 = I used the menu capability filter in 1.x. Do I need to change anything? =
 Yes. In 2.0.0 the filter was renamed from `nhrotm-options-table-manager/menu/capability` to `nhrotm_menu_capability`. Update your callback to use the new name.
 
+= Where is the source of the admin screen's script? =
+In the plugin's `admin/src` folder. `admin/build` is made from it with `@wordpress/scripts` (`npm install`, then `npm run build`).
+
 = What happens to my data when I delete the plugin? =
 Deleting the plugin removes its own settings, schedules, history and snapshots (on every site of a multisite network). The plugin creates no database tables of its own. It never touches the data you managed with it.
 
