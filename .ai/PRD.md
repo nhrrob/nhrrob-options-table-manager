@@ -143,6 +143,7 @@ Revisit only on real user requests. Anything here is still free if it ever ships
 - **Data grid:** hand-rolled, no `@tanstack/react-table` (§1.1).
 - **Safe Redirect Manager in Integrations:** no. It stores redirects as a CPT + postmeta, and has no standalone table for `IntegrationsService` to point at.
 - **`nhrotm-options-table-manager/menu/capability` → `nhrotm_menu_capability`:** shipped in 2.0.0 as a hard break with no shim (changelogged).
+- Contributors start from issues labelled `help wanted`, which Robin adds after checking an issue; every other new issue is labelled `needs-triage` by `.github/workflows/triage.yml` (Robin, 2026-12-16).
 
 ## 8. Sources
 
