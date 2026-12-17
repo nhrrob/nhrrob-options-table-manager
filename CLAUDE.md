@@ -3,7 +3,7 @@
 ## Issues
 
 - **Start from an issue labelled `help wanted`.** Robin adds that label after checking an issue: it is wanted and ready to build. An issue without it is still an idea, often one an AI tool suggested, and may change or be closed, so ask on the issue before starting. Every new issue without `help wanted` gets `needs-triage` on its own (`.github/workflows/triage.yml`).
-- **Reviews:** how a pull request is reviewed, step by step: `.ai/skills/review_pr.md`. Robin merges.
+- **Reviews:** with the shared `review-pr` skill; this repo's branch, blockers and commands are under "Reviews" below. Robin merges.
 
 ## Commands
 
@@ -109,7 +109,7 @@ Grep for the old state (old tab list, old route list, old feature name) across a
 
 ## Skills
 
-- `.ai/skills/release_plugin.md` — version bump, PR, tag, publish procedure.
+- Releases follow the shared `plugin-release` skill (`nhrrob/.github`, turned on in `.claude/settings.json`).
 
 ## WP.org screenshots
 
@@ -128,3 +128,12 @@ Grep for the old state (old tab list, old route list, old feature name) across a
 - Every ability: `permission_callback => [ $this, 'can_manage' ]`, same gate as REST.
 - Automated in `.github/workflows/security.yml` (every PR to main): Semgrep `p/php`, PHPStan (`.github/security/phpstan.neon`, level 0 + WordPress stubs), and `.github/security/probe.py` + `endpoint-probe.php`: discovers every plugin-owned AJAX action/REST route/ability, forces nonces valid, calls each as subscriber and anonymous (for an ability: its permission check), and fails on any success response or attempted DB write (writes are blocked). See the release skill's Step 0.5 for running it locally.
 - Build `ORDER BY` from literals/whitelist comparisons, never from the request value (even validated) — Semgrep's taint analysis flags `$columns[ intval( $_GET[...] ) ]`. Prepare each query exactly once; never embed an already-prepared fragment in another `prepare()`.
+
+## Reviews
+
+A pull request is reviewed with the shared `review-pr` skill from the `nhrrob` Claude Code marketplace (`nhrrob/.github`, turned on in `.claude/settings.json`). Robin merges. What this repo adds:
+
+- **Branch:** pull requests go into `dev`. Merging into `dev` leaves the issue open until the release.
+- **Blockers:** sign-in, permissions and capability checks, nonces, REST routes, file actions, deleting data, secrets, and anything that runs on every request.
+- **Commands:** the lint, coding-standards and test commands in this file.
+- **A "no"** is recorded in `.ai/PRD.md`.
